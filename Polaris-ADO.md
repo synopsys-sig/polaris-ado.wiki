@@ -25,7 +25,22 @@ Select Wait for Issues if you would like the build to fail if issues are found.
 
 Note: To share service connections see the [Microsoft documentation](https://docs.microsoft.com/en-us/azure/devops/pipelines/library/service-endpoints?view=azure-devops&tabs=yaml#project-permissions---cross-project-sharing-of-service-connections).
 
-# Advanced Configuration
+# Co Arguments
+
+Polaris supports --co arguments and the plugin supports passing these arguments to Polaris. However care must be taken to properly escape --co arguments in the plugin. 
+
+The argument itself (but not --co) should be wrapped in quotes. `--co "argument=value"` 
+
+All quotes in the argument should be escaped with backslash quote and all backslashes should be escaped with double backslashes. `--co "argument=value \"with\" quotes and \\backslash\\ example"`
+
+The escaping of --co argument="value" approach should not be used - Azure separates arguments by quotes, so this creates a superfluous extra argument that Polaris does not understand. 
+
+A full example co command might resemble:
+```
+--co "capture.build.cleanCommands=[{\"shell\":[\"C:\\Program Files (x86)\\Microsoft Visual Studio\\2017\\Community\\MSBuild\\15.0\\Bin\\msbuild.exe\",\"WebGoat.NET.sln\",\"/t:Clean\"]}]" --co capture.build.buildCommands="[{\"shell\":[\"C:\\Program Files (x86)\\Microsoft Visual Studio\\2017\\Community\\MSBuild\\15.0\\Bin\\msbuild.exe\",\"WebGoat.NET.sln\",\"/nologo\",\"/nr:false\",\"/t:Build\",\"/p:platform=any cpu\",\"/p:configuration=release\",\"/p:VisualStudioVersion=15.0\"]}]" analyze
+```
+
+# Agent Configuration
 
 Generally, the plugin should control the Polaris download and will place the download in the Tool Directory of the Agent. A Polaris CLI can be provided to the plugin, but the CLI must be installed to the tool directory inside a folder named "polaris" and a version file "version.txt" must be created with the datetime, for example "2020-06-16T19:49:48-04:00", of the downloaded CLI as it's only contents. The cli should be extracted to this folder, and the folder name must match the pattern from the Polaris Server, for example "polaris_cli-win64-1.8.102". The plugin will still attempt to download new versions of the CLI if they become available. 
 
